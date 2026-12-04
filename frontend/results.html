@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediction Results — Book Now vs. Wait Advisor</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body data-page="results">
+  <div class="app-shell app-shell-results">
+    <!-- Top Editorial Header with Back Navigation -->
+    <header class="topbar">
+      <div class="brand">
+        <a href="./index.html" id="back-to-search" class="back-pill" aria-label="Back to input dashboard">
+          ← NEW SEARCH
+        </a>
+        <div>
+          <p class="brand-eyebrow">ML PREDICTION &amp; TIMING REPORT</p>
+          <h1 class="brand-title">BOOK NOW <span class="brand-vs">VS.</span> WAIT</h1>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="focus-switcher">
+          <label for="results-airline-select" class="focus-switcher-label">CARRIER</label>
+          <select id="results-airline-select" aria-label="Switch focused airline">
+            <option value="BEST_VALUE">Best Value</option>
+          </select>
+        </div>
+        <div class="status-pill" id="api-status-pill" title="FastAPI ML backend status">
+          <span class="status-dot" id="api-status-dot"></span>
+          <span id="api-status-text">ML MODEL · 127.0.0.1:8000</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="results-layout">
+      <!-- Boarding-Pass Advisor Card -->
+      <section class="panel advisor-panel" aria-labelledby="advisor-heading" aria-live="polite">
+        <!-- Boarding Pass Route Strip -->
+        <div class="boarding-strip">
+          <div class="strip-top">
+            <span class="strip-flight-meta" id="strip-meta">ECONOMY · NON-STOP · MORNING</span>
+            <span class="strip-date-meta" id="strip-date">20 DEC 2026</span>
+          </div>
+
+          <div class="strip-route">
+            <div class="strip-airport">
+              <span class="strip-code" id="strip-src-code">HYD</span>
+              <span class="strip-city" id="strip-src-city">Hyderabad</span>
+            </div>
+
+            <div class="strip-connector">
+              <span class="connector-line"></span>
+              <span class="duration-pill" id="strip-stops-pill">NON-STOP</span>
+              <span class="connector-line"></span>
+            </div>
+
+            <div class="strip-airport strip-airport-right">
+              <span class="strip-code" id="strip-dst-code">DEL</span>
+              <span class="strip-city" id="strip-dst-city">Delhi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Error Banner (if refreshed when backend is offline) -->
+        <div class="alert-banner" id="api-alert" role="alert" hidden>
+          <div class="alert-content">
+            <strong id="alert-title">Backend API Unavailable</strong>
+            <p id="alert-message">Could not reach http://127.0.0.1:8000/predict.</p>
+          </div>
+          <div class="alert-actions">
+            <button type="button" class="alert-btn alert-btn-primary" id="retry-api-btn">Retry API</button>
+            <a href="./index.html" class="alert-btn alert-btn-secondary">Back to Input</a>
+          </div>
+        </div>
+
+        <!-- Gauge + Verdict Core -->
+        <div class="verdict-stage" id="verdict-stage">
+          <div class="gauge-header">
+            <div>
+              <p class="panel-kicker" id="verdict-airline-kicker">BOOKING TIMING ADVISOR</p>
+              <h2 id="advisor-heading" class="panel-heading">BOOK NOW VS. WAIT VERDICT</h2>
+            </div>
+            <span class="verdict-badge" id="verdict-badge">LOADING...</span>
+          </div>
+
+          <div class="gauge-wrapper">
+            <canvas id="fare-gauge" width="520" height="290" aria-label="Book Now vs Wait semi-circular fare gauge"></canvas>
+            <div class="gauge-center-readout">
+              <span class="gauge-price-label" id="gauge-price-label">TODAY'S ML PREDICTED FARE</span>
+              <span class="gauge-price-value" id="gauge-today-price">—</span>
+              <span class="gauge-delta-pill" id="gauge-delta-pill">Fetching Random Forest predictions...</span>
+            </div>
+          </div>
+
+          <div class="verdict-summary-box" id="verdict-summary-box">
+            <h3 class="verdict-headline" id="verdict-headline">Evaluating booking windows...</h3>
+            <p class="verdict-explanation" id="verdict-explanation">
+              Comparing Book Today, Wait 7 Days, and a 7-Day Earlier benchmark from your trained Random Forest model.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3-Card Side-by-Side Comparison Strip -->
+        <div class="comparison-strip" id="comparison-strip">
+          <article class="window-card" id="card-earlier">
+            <div class="window-card-head">
+              <span class="window-tag">BENCHMARK</span>
+              <span class="window-days" id="earlier-days">— days out</span>
+            </div>
+            <p class="window-title">7 Days Earlier</p>
+            <p class="window-price" id="earlier-price">—</p>
+            <p class="window-delta" id="earlier-delta">Extra week lead time</p>
+          </article>
+
+          <article class="window-card window-card-primary" id="card-today">
+            <div class="window-card-head">
+              <span class="window-tag window-tag-dark">SELECTED</span>
+              <span class="window-days" id="today-days">— days out</span>
+            </div>
+            <p class="window-title">Book Today</p>
+            <p class="window-price" id="today-price">—</p>
+            <p class="window-delta" id="today-delta">Baseline fare</p>
+          </article>
+
+          <article class="window-card" id="card-wait">
+            <div class="window-card-head">
+              <span class="window-tag" id="wait-tag">SIMULATION</span>
+              <span class="window-days" id="wait-days">— days out</span>
+            </div>
+            <p class="window-title">If You Wait 7 Days</p>
+            <p class="window-price" id="wait-price">—</p>
+            <p class="window-delta" id="wait-delta">Projected fare in 1 week</p>
+          </article>
+        </div>
+
+        <!-- 15–45 Day Domestic Sweet Spot Tracker -->
+        <div class="sweetspot-card">
+          <div class="sweetspot-head">
+            <span class="param-label">INDIAN DOMESTIC BOOKING CURVE (15–45 DAY SWEET SPOT)</span>
+            <span class="sweetspot-status" id="sweetspot-status">—</span>
+          </div>
+          <div class="sweetspot-track" role="img" aria-label="Booking lead time position on 0 to 75+ day scale">
+            <div class="zone-surge"><span>&lt;15d Surge</span></div>
+            <div class="zone-sweet"><span>15–45d Sweet Spot</span></div>
+            <div class="zone-early"><span>&gt;45d Early</span></div>
+            <div class="sweetspot-marker" id="sweetspot-marker" style="left: 33%;">
+              <span class="marker-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- All Operating Airlines Ranked Offers (from Bachu ML Model) -->
+        <div class="offers-section">
+          <div class="offers-head">
+            <div>
+              <p class="panel-kicker">MULTI-CARRIER BREAKDOWN</p>
+              <h3 class="offers-title">ALL OPERATING AIRLINES (TODAY VS. +7D WAIT)</h3>
+            </div>
+            <span class="weekend-pill" id="weekend-pill">WEEKDAY PRICING</span>
+          </div>
+          <div class="offers-grid" id="offers-grid">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+        <!-- Perforated Ticket Divider + Dark Wallet Footer -->
+        <div class="ticket-perforation" aria-hidden="true">
+          <span class="notch notch-left"></span>
+          <span class="perforation-line"></span>
+          <span class="notch notch-right"></span>
+        </div>
+
+        <div class="ticket-footer">
+          <div class="barcode-block" aria-hidden="true">
+            <div class="barcode-bars"></div>
+          </div>
+          <div class="wallet-bar">
+            <div class="wallet-bar-info">
+              <span class="wallet-label">FASTAPI ML PAYLOAD &amp; RESPONSE</span>
+              <span class="wallet-sub" id="payload-summary">POST /predict · rf_airfare_model.pkl</span>
+            </div>
+            <button type="button" class="wallet-inspect-btn" id="toggle-inspector-btn" aria-expanded="false">
+              INSPECT JSON
+            </button>
+          </div>
+          <pre class="payload-inspector" id="payload-inspector" hidden></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
