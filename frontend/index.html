@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Now vs. Wait Advisor — Flight Input Dashboard</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body data-page="dashboard">
+  <div class="app-shell app-shell-compact">
+    <!-- Top Editorial Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✈</div>
+        <div>
+          <p class="brand-eyebrow">INDIAN DOMESTIC AIRFARE PREDICTOR</p>
+          <h1 class="brand-title">BOOK NOW <span class="brand-vs">VS.</span> WAIT</h1>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-pill" id="api-status-pill" title="FastAPI ML backend health status">
+          <span class="status-dot" id="api-status-dot"></span>
+          <span id="api-status-text">CHECKING API · 127.0.0.1:8000</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Single Centered Input Dashboard -->
+    <main class="dashboard-center">
+      <section class="panel builder-panel" aria-labelledby="builder-heading">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">RANDOM FOREST ML PREDICTOR</p>
+            <h2 id="builder-heading" class="panel-heading">BOOK &amp; ANALYZE FLIGHT</h2>
+          </div>
+          <span class="lead-badge" id="lead-time-pill">25 DAYS OUT</span>
+        </div>
+
+        <form id="flight-form" novalidate>
+          <!-- Stacked Dark Route Cards -->
+          <div class="route-stack">
+            <div class="route-card">
+              <div class="route-card-meta">
+                <span class="route-direction-label">FROM · ORIGIN</span>
+                <span class="route-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div class="route-select-row">
+                <span class="iata-display" id="source-iata">HYD</span>
+                <select id="source-select" name="source" aria-label="Origin city">
+                  <!-- Populated by app.js -->
+                </select>
+              </div>
+            </div>
+
+            <button type="button" id="swap-route-btn" class="swap-btn" aria-label="Swap origin and destination" title="Swap cities">
+              ⇅
+            </button>
+
+            <div class="route-card">
+              <div class="route-card-meta">
+                <span class="route-direction-label">TO · DESTINATION</span>
+                <span class="route-arrow" aria-hidden="true">↘</span>
+              </div>
+              <div class="route-select-row">
+                <span class="iata-display" id="dest-iata">DEL</span>
+                <select id="dest-select" name="destination" aria-label="Destination city">
+                  <!-- Populated by app.js -->
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <p class="field-error" id="route-error" role="alert" hidden></p>
+
+          <!-- Clean White Parameter Cards -->
+          <div class="param-grid">
+            <div class="param-card param-card-wide">
+              <div class="param-label-row">
+                <label for="flight-date" class="param-label">DEPARTURE DATE</label>
+                <span class="param-subvalue" id="date-readable">Sun, 20 Dec 2026</span>
+              </div>
+              <input type="date" id="flight-date" name="travel_date" class="param-input-date" required />
+            </div>
+
+            <div class="param-card">
+              <label for="cabin-select" class="param-label">CABIN CLASS</label>
+              <select id="cabin-select" name="cabin_class" class="param-select">
+                <option value="Economy" selected>Economy</option>
+                <option value="Business">Business</option>
+              </select>
+            </div>
+
+            <div class="param-card">
+              <label for="stops-select" class="param-label">STOPS</label>
+              <select id="stops-select" name="total_stops" class="param-select">
+                <option value="non-stop" selected>Non-stop</option>
+                <option value="1-stop">1-stop</option>
+                <option value="2-stops">2-stops</option>
+              </select>
+            </div>
+
+            <div class="param-card param-card-wide">
+              <label for="departure-time-select" class="param-label">DEPARTURE WINDOW</label>
+              <select id="departure-time-select" name="departure_time" class="param-select">
+                <option value="Early Morning (12AM-6AM)">Early Morning (12AM-6AM)</option>
+                <option value="Morning (6AM-12PM)" selected>Morning (6AM-12PM)</option>
+                <option value="Afternoon (12PM-6PM)">Afternoon (12PM-6PM)</option>
+                <option value="Evening (6PM-12AM)">Evening (6PM-12AM)</option>
+              </select>
+            </div>
+
+            <div class="param-card param-card-wide">
+              <div class="param-label-row">
+                <label for="airline-select" class="param-label">PREFERRED AIRLINE FOCUS</label>
+                <span class="param-subvalue" id="airline-hint">All 5 carriers compared</span>
+              </div>
+              <select id="airline-select" name="airline" class="param-select">
+                <option value="BEST_VALUE" selected>Best Value (Lowest Predicted Fare)</option>
+                <option value="IndiGo">IndiGo</option>
+                <option value="Akasa Air">Akasa Air</option>
+                <option value="SpiceJet">SpiceJet</option>
+                <option value="Air India">Air India</option>
+                <option value="Vistara">Vistara</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Inline API Error Banner -->
+          <div class="alert-banner alert-banner-inline" id="api-alert" role="alert" hidden>
+            <div class="alert-content">
+              <strong id="alert-title">FastAPI Backend Unavailable</strong>
+              <p id="alert-message">Could not reach http://127.0.0.1:8000/predict.</p>
+            </div>
+            <div class="alert-actions">
+              <button type="button" class="alert-btn alert-btn-primary" id="retry-api-btn">Retry</button>
+            </div>
+          </div>
+
+          <!-- Marigold Signature CTA -->
+          <button type="submit" id="analyze-btn" class="cta-btn">
+            <span class="cta-text" id="analyze-btn-text">ANALYZE FARE</span>
+            <span class="cta-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,1 +1,14 @@
+# Ignore the MKS Random Forest model
 /MKS-rf/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+ml-env/
+
+# Mac system files
+.DS_Store
